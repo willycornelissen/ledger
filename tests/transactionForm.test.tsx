@@ -28,7 +28,7 @@ describe('TransactionForm', () => {
     vi.clearAllMocks();
   });
 
-  it('changes button text to "Salvando Lançamento...", updates color, and prevents duplicate submissions', async () => {
+  it('changes button text to "Salvando...", updates color, and prevents duplicate submissions', async () => {
     let resolveSave!: () => void;
     mockAddTransaction.mockImplementation(
       () => new Promise<void>((resolve) => {
@@ -53,8 +53,8 @@ describe('TransactionForm', () => {
       expect(mockAddTransaction).toHaveBeenCalledTimes(1);
     });
 
-    // Button should now show "Salvando Lançamento...", be disabled, and change color
-    const savingButton = screen.getByRole('button', { name: /Salvando Lançamento\.\.\./i }) as HTMLButtonElement;
+    // Button should now show "Salvando...", be disabled, and change color
+    const savingButton = screen.getByRole('button', { name: /Salvando\.\.\./i }) as HTMLButtonElement;
     expect(savingButton.disabled).toBe(true);
     expect(savingButton.className).toContain('bg-emerald-600');
     expect(savingButton.className).not.toContain('bg-blue-600');

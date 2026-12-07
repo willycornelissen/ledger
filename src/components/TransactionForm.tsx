@@ -305,7 +305,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
               {isSubmitting ? (
                 <>
                   <Loader2 size={18} className="animate-spin" />
-                  Salvando Lançamento...
+                  Salvando...
                 </>
               ) : (
                 <>
