@@ -3,7 +3,7 @@ import { useFinance } from '../context/FinanceContext';
 import { Transaction, TransactionType } from '../types/finance';
 import { getTodayDateString, parseCurrencyToCents } from '../utils/formatters';
 import { CategoryIcon } from './CategoryIcon';
-import { X, Check, Trash2, Calendar } from 'lucide-react';
+import { X, Check, Trash2, Calendar, Loader2 } from 'lucide-react';
 
 interface TransactionFormProps {
   isOpen: boolean;
@@ -24,6 +24,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
   const [categoryId, setCategoryId] = useState<string>('');
   const [note, setNote] = useState<string>('');
   const [error, setError] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // Sincroniza formulário ao abrir ou alterar transactionToEdit
   useEffect(() => {
@@ -43,6 +44,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
       setCategoryId(firstCat ? firstCat.id : '');
     }
     setError('');
+    setIsSubmitting(false);
   }, [transactionToEdit, isOpen, categories]);
 
   // Se trocar o tipo (Receita <-> Despesa), atualiza a categoria selecionada se a atual não bater
@@ -59,6 +61,8 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const amountInCents = parseCurrencyToCents(amountStr);
 
     if (amountInCents <= 0) {
@@ -75,6 +79,9 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
       setError('Por favor, informe a data.');
       return;
     }
+
+    setIsSubmitting(true);
+    setError('');
 
     try {
       if (transactionToEdit) {
@@ -99,6 +106,8 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
     } catch (err) {
       console.error(err);
       setError('Ocorreu um erro ao salvar o lançamento.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -286,10 +295,24 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 
             <button
               type="submit"
-              className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 active:scale-[0.99] transition"
+              disabled={isSubmitting}
+              className={`flex-1 py-3 px-4 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-md transition ${
+                isSubmitting
+                  ? 'bg-emerald-600 shadow-emerald-500/20 cursor-not-allowed opacity-90'
+                  : 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20 active:scale-[0.99]'
+              }`}
             >
-              <Check size={18} />
-              Salvar Lançamento
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  Salvando Lançamento...
+                </>
+              ) : (
+                <>
+                  <Check size={18} />
+                  Salvar Lançamento
+                </>
+              )}
             </button>
           </div>
         </form>
