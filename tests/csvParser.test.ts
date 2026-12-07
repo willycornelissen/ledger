@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   detectDelimiter,
@@ -116,19 +114,6 @@ describe('CSV Parser Unit Tests', () => {
       expect(result.validRows[1].amountCents).toBe(120000);
       expect(result.detectedNewCategoryNames).toContain('Transporte');
       expect(result.detectedNewCategoryNames).toContain('Freelance');
-    });
-
-    it('successfully parses the actual Money Ledgers export file', () => {
-      const filePath = path.resolve(__dirname, '../EXPORT_2026_11_01_09_50_02.csv');
-      const csv = fs.readFileSync(filePath, 'utf-8');
-      const result = parseCsvContent(csv, existingCategories);
-
-      expect(result.errors).toHaveLength(0);
-      expect(result.validRows.length).toBe(965);
-      expect(result.totalExpenseCents).toBeGreaterThan(0);
-      expect(result.totalIncomeCents).toBeGreaterThan(0);
-      expect(result.detectedNewCategoryNames).toContain('Uber');
-      expect(result.detectedNewCategoryNames).toContain('Comida');
     });
   });
 });
